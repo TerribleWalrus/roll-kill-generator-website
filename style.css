@@ -1,0 +1,477 @@
+/* Roadkill Generator: colours are taken from the car itself.
+   Caliper yellow, Matte Fighter Green, the white body kit, tyre black, tail-light red (errors only). */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  --caliper: oklch(0.85 0.165 92);
+  --caliper-deep: oklch(0.74 0.15 88);
+  --fighter: oklch(0.36 0.055 122);
+  --fighter-deep: oklch(0.27 0.04 122);
+  --kit: oklch(0.965 0.012 105);
+  --kit-2: oklch(0.91 0.018 105);
+  --tyre: oklch(0.19 0.012 122);
+  --tyre-2: oklch(0.27 0.012 122);
+  --ink: oklch(0.2 0.02 122);
+  --ink-soft: oklch(0.38 0.025 122);
+  --paper-soft: oklch(0.86 0.03 110);
+  --brake: oklch(0.5 0.19 28);
+
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.375rem;
+  --step-2: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  --step-3: clamp(2.75rem, 1.5rem + 5.5vw, 6rem);
+  --step-4: clamp(4.5rem, 2rem + 11vw, 11rem);
+
+  --r-1: 6px;
+  --r-2: 12px;
+  --r-3: 22px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body {
+  margin: 0;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: var(--step-0);
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--kit);
+}
+h1, h2 { margin: 0; line-height: 0.95; font-stretch: 112%; font-weight: 850; letter-spacing: -0.01em; }
+h2 { font-size: var(--step-3); }
+p { margin: 0; }
+a { color: inherit; }
+strong { font-weight: 750; }
+.short-label { display: none; }
+@media (max-width: 640px) { .short-label { display: inline; } }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.note { font-size: var(--step--1); color: var(--ink-soft); max-width: 62ch; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.gauge :focus-visible, .fuel :focus-visible, .foot :focus-visible { outline-color: var(--caliper); }
+
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 20; background: var(--tyre); color: var(--kit); padding: 0.6rem 1rem; border-radius: var(--r-1); }
+.skip:focus { top: 1rem; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 44px; padding: 0 1.25rem; border: 0; border-radius: var(--r-1);
+  font: inherit; font-weight: 750; font-stretch: 105%; text-decoration: none; cursor: pointer;
+  transition: transform 120ms var(--ease-out), background-color 160ms ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn-dark { background: var(--tyre); color: var(--kit); }
+.btn-yellow { background: var(--caliper); color: var(--tyre); }
+.btn-ghost { background: var(--kit); color: var(--tyre); }
+.btn-big { min-height: 56px; padding: 0 2rem; font-size: var(--step-1); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-dark:hover { background: var(--fighter-deep); }
+  .btn-yellow:hover { background: var(--caliper-deep); }
+}
+
+/* Header */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 1.5rem;
+  padding: 0.6rem var(--gutter);
+  background: var(--caliper);
+}
+.brand { display: flex; align-items: center; min-height: 44px; gap: 0.6rem; text-decoration: none; margin-right: auto; }
+.brand-mark { font-size: 1.6rem; font-weight: 900; font-stretch: 125%; letter-spacing: -0.03em; }
+.brand-name { font-weight: 600; font-stretch: 90%; }
+.top nav { display: flex; gap: 1.25rem; }
+.top nav a { font-weight: 600; text-decoration: none; padding: 0.6rem 0; }
+.top nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* Music dial: press to play or stop, turn to set the volume */
+.dial-wrap { position: relative; }
+.dial {
+  position: relative; display: grid; place-items: center;
+  width: 48px; height: 48px; padding: 0; border-radius: 50%;
+  border: 2px solid var(--tyre); background: transparent; color: var(--tyre);
+  cursor: grab; touch-action: none; user-select: none;
+  transition: transform 120ms var(--ease-out), background-color 160ms ease;
+}
+.dial:active { cursor: grabbing; transform: scale(0.96); }
+.dial[aria-pressed="true"] { background: var(--tyre); color: var(--caliper); }
+.dial svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* The notch shows where the dial is turned to: -135deg is silent, 135deg is full. */
+.dial-notch { position: absolute; inset: 3px; rotate: var(--turn, -54deg); }
+.dial-notch::before {
+  content: ""; position: absolute; left: 50%; top: 0; width: 4px; height: 7px; translate: -50% 0;
+  border-radius: 2px; background: currentColor;
+}
+.dial-meter {
+  position: absolute; left: 50%; top: calc(100% + 8px); translate: -50% 0;
+  width: 72px; height: 8px; border-radius: 4px; overflow: hidden;
+  background: var(--kit); box-shadow: 0 0 0 2px var(--tyre);
+  opacity: 0; transition: opacity 200ms ease;
+}
+.dial-meter.show { opacity: 1; }
+.dial-meter span { display: block; height: 100%; width: 30%; background: var(--tyre); }
+
+/* 1. Hero: the car fills the stage, the name and controls sit on top of it */
+.hero {
+  position: relative;
+  background: var(--caliper);
+  height: max(560px, calc(100svh - 64px));
+  padding: 1.5rem var(--gutter) 1.75rem;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  overflow: hidden;
+}
+/* The name is set on a curve, like the car's roofline, and sits behind the car. */
+.hero-title {
+  position: absolute; z-index: 0; left: 0; right: 0; top: 16%;
+  margin: 0; pointer-events: none;
+}
+/* Ivory on caliper yellow needs a thin dark edge to stay readable. */
+.hero-title.is-light text { stroke: var(--tyre); stroke-width: 3px; paint-order: stroke; }
+.hero-title svg { display: block; width: 100%; height: auto; overflow: visible; }
+.hero-title text {
+  font-size: 160px; font-weight: 900; font-stretch: 125%;
+  fill: var(--paint, #3b4421);
+  transition: fill 400ms ease;
+}
+
+#car {
+  position: absolute; inset: 0; z-index: 1;
+  width: 100%; height: 100%;
+  --poster-color: transparent;
+  --progress-bar-color: transparent;
+  background: transparent;
+  touch-action: pan-y;
+}
+#car:focus-visible { outline-offset: -6px; }
+.loading {
+  position: absolute; inset: auto 0 45% 0; text-align: center;
+  font-weight: 700; font-stretch: 110%; font-size: var(--step-1);
+  transition: opacity 280ms var(--ease-out);
+}
+.loading.done { opacity: 0; }
+.ar-btn { position: absolute; right: var(--gutter); top: 1.5rem; }
+
+.stage-controls {
+  position: relative; z-index: 2;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
+}
+
+/* Paint picker: a black tray of paint chips, the chosen paint named beside them */
+.paint {
+  border: 0; margin: 0; padding: 8px 22px 8px 8px;
+  display: flex; align-items: center; gap: 1rem;
+  background: var(--tyre); color: var(--kit); border-radius: 36px;
+}
+.swatches { display: flex; gap: 6px; }
+.swatch { position: relative; cursor: pointer; }
+.swatch input {
+  appearance: none; margin: 0; display: block; cursor: pointer;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.18);
+  transition: transform 160ms var(--ease-out), box-shadow 160ms ease;
+}
+.swatch input:checked { box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.18), 0 0 0 3px var(--tyre), 0 0 0 5px var(--caliper); }
+.swatch input:active { transform: scale(0.92); }
+.swatch input:focus-visible { outline: 3px solid var(--kit); outline-offset: 6px; }
+.paint-name { display: grid; line-height: 1.15; min-width: 11.5rem; }
+.paint-name span { font-size: var(--step--1); color: var(--paper-soft); }
+.paint-name strong { font-stretch: 108%; }
+
+/* Spin: white on black */
+.spin-btn {
+  min-height: 64px; padding: 0 1.75rem; border: 0; border-radius: 32px;
+  background: var(--tyre); color: var(--kit);
+  font: inherit; font-weight: 750; font-stretch: 108%; cursor: pointer;
+  transition: transform 120ms var(--ease-out);
+}
+.spin-btn:active { transform: scale(0.96); }
+.spin-btn:focus-visible { outline: 3px solid var(--tyre); outline-offset: 3px; }
+
+/* 2. Engine */
+/* Concrete grey-green, like a workshop floor: all four paints read against it. */
+.engine { background: oklch(0.87 0.022 110); color: var(--ink); padding: clamp(4rem, 8vw, 7rem) var(--gutter) clamp(3.5rem, 7vw, 6rem); }
+.spec-head { max-width: 62rem; }
+.engine-lead { margin-top: 1rem; font-size: var(--step-1); color: var(--ink-soft); line-height: 1.4; }
+
+/* The side view, with the specs pinned to the parts they describe */
+.spec-car { position: relative; margin: clamp(5rem, 9vw, 7rem) auto 0; max-width: 72rem; padding: 0 4.5rem 4.5rem 0; }
+.side-view { display: block; width: 100%; height: auto; }
+.spec-frame { position: relative; }
+.callout { position: absolute; left: var(--x); top: var(--y); }
+.dot {
+  position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--caliper); box-shadow: 0 0 0 3px var(--tyre);
+}
+.tag {
+  position: absolute; width: max-content; max-width: 21rem;
+  padding: 0.8rem 1rem; border-radius: var(--r-2); background: var(--tyre); color: var(--kit);
+}
+.tag::before { content: ""; position: absolute; left: 1.2rem; width: 2px; background: var(--tyre); }
+.tag-label { font-size: var(--step--1); color: var(--paper-soft); }
+.tag-main { font-weight: 750; line-height: 1.3; }
+.tag-figures { display: flex; gap: 1.25rem; align-items: baseline; margin-top: 0.25rem; color: var(--caliper); font-weight: 700; }
+.tag-figures span { display: flex; align-items: baseline; gap: 0.3rem; }
+.tag-figures strong { font-size: var(--step-2); font-weight: 900; font-stretch: 120%; font-variant-numeric: tabular-nums; }
+/* engine tag floats above the bonnet, gearbox tag hangs below the front wheel */
+.callout-engine .tag { bottom: 3.5rem; left: -1.2rem; }
+.callout-engine .tag::before { top: 100%; height: 3.5rem; }
+.callout-drive .tag { top: 3.4rem; right: -1.2rem; padding: 0.55rem 0.9rem; }
+.callout-drive .tag::before { bottom: 100%; height: 3.4rem; left: auto; right: 1.2rem; }
+
+/* dimension lines */
+.dim { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 750; font-variant-numeric: tabular-nums; }
+.dim span { background: oklch(0.87 0.022 110); padding: 0 0.6rem; position: relative; }
+.dim::before { content: ""; position: absolute; background: var(--tyre); }
+.dim-length { left: 0; right: 4.5rem; bottom: 0.5rem; height: 24px; border-inline: 2px solid var(--tyre); }
+.dim-length::before, .dim-wheelbase::before { left: 0; right: 0; top: 50%; height: 2px; }
+.dim-wheelbase { left: 17.7%; width: 62%; top: calc(100% + 0.6rem); height: 18px; border-inline: 2px solid var(--tyre); font-size: var(--step--1); }
+.dim-height { top: 0; bottom: 4.5rem; right: 0.75rem; width: 24px; border-block: 2px solid var(--tyre); }
+.dim-height::before { top: 0; bottom: 0; left: 50%; width: 2px; }
+.dim-height span { writing-mode: vertical-rl; rotate: 180deg; padding: 0.5rem 0; white-space: nowrap; }
+
+/* The instruments */
+.gauges {
+  margin: clamp(5rem, 9vw, 7rem) auto 0; max-width: 72rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.8fr); gap: 1rem;
+}
+.gauge { margin: 0; padding: 1.5rem; border-radius: var(--r-3); background: var(--tyre); color: var(--kit); }
+.gauge-label { color: var(--paper-soft); font-weight: 600; }
+.gauge-read { font-size: var(--step-1); font-weight: 700; }
+.gauge-read strong { font-size: var(--step-3); font-weight: 900; font-stretch: 125%; line-height: 1; color: var(--caliper); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.gauge:first-child { text-align: center; }
+.speedo { display: block; width: 100%; max-width: 15rem; margin: 0 auto -0.5rem; overflow: visible; }
+.speedo .tick { stroke: var(--paper-soft); stroke-width: 1.5; }
+.speedo .tick.major { stroke: var(--kit); stroke-width: 3; }
+.speedo .tick.over { stroke: var(--brake); }
+.speedo text { fill: var(--paper-soft); font-size: 13px; font-weight: 700; text-anchor: middle; }
+.needle { transform-origin: 120px 110px; transition: transform 1.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.needle line { stroke: var(--caliper); stroke-width: 4; stroke-linecap: round; }
+.speedo .hub { fill: var(--caliper); }
+.launch { display: grid; align-content: start; gap: 0.5rem; }
+.launch-track { position: relative; height: 3.25rem; margin: 0.75rem 0 1.75rem; border-radius: var(--r-1); background: var(--tyre-2); }
+.launch-fill { position: absolute; inset: 0; border-radius: var(--r-1); background: var(--caliper); transform: scaleX(0); transform-origin: left; }
+.launch-mark { position: absolute; top: calc(100% + 0.35rem); left: var(--at); translate: -50% 0; font-size: var(--step--1); color: var(--paper-soft); white-space: nowrap; }
+.launch-mark:first-of-type { translate: 0 0; }
+.launch-mark:last-of-type { translate: -100% 0; }
+.launch .btn { justify-self: start; }
+.gauge-note { font-size: var(--step--1); color: var(--paper-soft); }
+.facts { display: grid; align-content: center; gap: 1.1rem; }
+.facts dt { font-size: var(--step--1); color: var(--paper-soft); }
+.facts dd { margin: 0; white-space: nowrap; font-size: clamp(1.5rem, 0.9rem + 1.5vw, 2.25rem); font-weight: 900; font-stretch: 115%; font-variant-numeric: tabular-nums; }
+
+/* 3. Fuel: styled like the car's own instrument cluster at night */
+.fuel { background: var(--tyre); color: var(--kit); padding: clamp(4rem, 9vw, 7rem) var(--gutter); }
+.fuel h2 { font-size: var(--step-3); max-width: 15ch; }
+.fuel .hl { color: var(--caliper); }
+.fuel-controls {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 1.5rem 2.5rem; align-items: end;
+}
+.fuel-controls label, .fuel-controls legend { color: var(--paper-soft); font-weight: 600; padding: 0; }
+.km-read { display: flex; align-items: baseline; gap: 0.6rem; margin: 0.2rem 0 0.4rem; }
+.km-read output {
+  font-size: clamp(3.5rem, 2rem + 6vw, 7rem); line-height: 0.9; font-weight: 900; font-stretch: 125%;
+  color: var(--caliper); font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
+}
+.km-read span { font-size: var(--step-1); font-weight: 700; }
+.km-control input { width: 100%; height: 44px; margin: 0; accent-color: var(--caliper); }
+.road { border: 0; margin: 0; padding: 0; min-width: 0; }
+.road legend { margin-bottom: 0.5rem; }
+.pump-price { display: grid; gap: 0.5rem; }
+.fuel input[type="number"] { background: var(--tyre-2); color: var(--kit); border-color: oklch(0.45 0.015 122); }
+.fuel :focus-visible { outline-color: var(--caliper); }
+.fuel .segmented { background: var(--tyre-2); }
+.fuel .segmented input:checked + span { background: var(--caliper); color: var(--tyre); }
+.fuel .segmented input:focus-visible + span { outline-color: var(--caliper); }
+
+.answer { margin-top: clamp(3rem, 6vw, 4.5rem); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 2.5rem; }
+.answer-big {
+  font-size: clamp(6rem, 2rem + 14vw, 15rem); font-weight: 900; font-stretch: 125%; line-height: 0.8;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.04em;
+}
+.answer-unit { font-size: 0.35em; letter-spacing: -0.01em; color: var(--caliper); }
+.answer-line { max-width: 34ch; font-size: var(--step-1); line-height: 1.4; color: var(--paper-soft); padding-bottom: 0.4rem; }
+.answer-line strong { color: var(--kit); }
+
+.month { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+.month-title { font-weight: 700; margin-bottom: 0.75rem; }
+.month-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 4px; }
+.month-strip li {
+  position: relative; height: 84px; border-radius: 6px; padding: 6px 0;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tyre);
+  transition: background-color 240ms ease;
+  transition-delay: calc(var(--i) * 14ms);
+}
+.month-strip li span { margin-top: auto; }
+.month-strip .tank-a { background: var(--caliper); }
+.month-strip .tank-b { background: oklch(0.74 0.12 125); }
+.month-strip svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.month-key { margin-top: 0.9rem; color: var(--paper-soft); }
+.fuel-source { margin-top: 2.5rem; color: var(--paper-soft); }
+
+/* Shared form parts */
+.field { display: grid; gap: 0.4rem; border: 0; margin: 0; padding: 0; min-width: 0; }
+.field > label { font-weight: 650; }
+input[type="number"], input[type="text"], input[type="tel"], input[type="date"], select {
+  font: inherit; color: var(--ink); min-height: 48px; padding: 0 0.85rem; width: 100%;
+  border: 2px solid oklch(0.6 0.025 110); border-radius: var(--r-1); background: oklch(0.99 0.005 105);
+}
+input:focus-visible, select:focus-visible { outline: 3px solid var(--fighter); outline-offset: 1px; }
+input[aria-invalid="true"] { border-color: var(--brake); }
+.segmented { display: flex; background: var(--kit-2); border-radius: var(--r-2); padding: 4px; }
+.segmented label { flex: 1; }
+.segmented input { position: absolute; opacity: 0; }
+.segmented span {
+  display: grid; place-items: center; min-height: 44px; padding: 0 0.75rem; border-radius: calc(var(--r-2) - 4px);
+  font-weight: 650; cursor: pointer; transition: background-color 160ms ease; white-space: nowrap;
+}
+
+/* 5. Price, extras and the total */
+.price { background: var(--caliper); padding: clamp(4rem, 8vw, 7rem) var(--gutter); text-align: center; }
+.price h2 { font-size: var(--step-3); font-variant-numeric: tabular-nums; }
+.price-lead { margin-top: 1rem; font-size: var(--step-1); }
+.trims { margin: 2.5rem auto 0; max-width: 56rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: left; }
+.trim {
+  position: relative; display: grid; gap: 0.35rem; padding: 1.5rem 1.5rem 1.75rem; cursor: pointer;
+  border-radius: var(--r-3); background: oklch(0.9 0.12 95);
+  transition: background-color 160ms ease, transform 120ms var(--ease-out);
+}
+.trim:active { transform: scale(0.98); }
+.trim input { position: absolute; opacity: 0; }
+.trim:has(input:checked) { background: var(--tyre); color: var(--kit); }
+.trim:has(input:focus-visible) { outline: 3px solid var(--tyre); outline-offset: 4px; }
+.trim-name { font-weight: 800; font-stretch: 110%; font-size: var(--step-1); }
+.trim-price { font-size: var(--step-2); font-weight: 900; font-stretch: 120%; font-variant-numeric: tabular-nums; }
+.trim-what { max-width: 40ch; }
+.trim:has(input:checked) .trim-price { color: var(--caliper); }
+
+.addons { border: 0; margin: 3rem auto 0; padding: 0; max-width: 56rem; text-align: left; }
+.addons legend { padding: 0; margin-bottom: 1rem; font-size: var(--step-1); font-weight: 800; font-stretch: 110%; }
+.addon-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.addon {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.9rem; align-items: center;
+  padding: 0.9rem 1.1rem; border-radius: var(--r-2); background: oklch(0.9 0.12 95); cursor: pointer;
+  transition: background-color 160ms ease, transform 120ms var(--ease-out);
+}
+.addon:active { transform: scale(0.985); }
+.addon input { width: 22px; height: 22px; margin: 0; accent-color: var(--caliper); cursor: pointer; }
+.addon-text { display: grid; }
+.addon-name { font-weight: 700; }
+.addon-note { font-size: var(--step--1); color: var(--ink-soft); }
+.addon-price { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.addon:has(input:checked) { background: var(--tyre); color: var(--kit); }
+.addon:has(input:checked) .addon-note { color: var(--paper-soft); }
+.addon:has(input:checked) .addon-price { color: var(--caliper); }
+.addon:has(input:focus-visible) { outline: 3px solid var(--tyre); outline-offset: 3px; }
+
+/* The total stays in view at the bottom of the screen while you tick extras. */
+.total {
+  position: sticky; bottom: 1rem; z-index: 3;
+  margin: 1.5rem auto 0; max-width: 56rem; padding: 1.25rem 1.75rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label price" "sum price"; align-items: center; gap: 0 1.5rem;
+  border-radius: var(--r-3); background: var(--tyre); color: var(--kit); text-align: left;
+  box-shadow: 0 12px 32px oklch(0.2 0.02 122 / 0.28);
+}
+.total-label { grid-area: label; color: var(--paper-soft); font-weight: 600; }
+.total-sum { grid-area: sum; font-weight: 700; }
+.total-price {
+  grid-area: price; font-size: var(--step-3); font-weight: 900; font-stretch: 125%; line-height: 1;
+  color: var(--caliper); font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+}
+.price-note { margin: 1.5rem auto 0; color: var(--ink); }
+
+/* 6. Book: one centred column */
+.book { background: var(--kit); padding: clamp(4rem, 8vw, 7rem) var(--gutter); text-align: center; }
+.book-head { max-width: 38rem; margin: 0 auto; }
+.open-now { margin-top: 1rem; font-weight: 650; display: flex; justify-content: center; align-items: center; gap: 0.5rem; }
+.open-now::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-soft); }
+.open-now.is-open::before { background: oklch(0.6 0.15 145); }
+.book-form { margin: 2.5rem auto 0; max-width: 34rem; display: grid; gap: 1.25rem; text-align: left; }
+.field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.err { color: var(--brake); font-size: var(--step--1); font-weight: 600; }
+.err:empty { display: none; }
+.choice { color: var(--ink-soft); text-align: center; }
+.book-form .btn-big { width: 100%; }
+.btn[aria-busy="true"] { opacity: 0.7; cursor: progress; }
+.booked:empty { display: none; }
+.booked { padding: 1.25rem 1.5rem; border-radius: var(--r-2); background: var(--fighter); color: var(--kit); display: grid; gap: 0.75rem; justify-items: start; }
+.booked p { font-size: var(--step-1); font-weight: 650; line-height: 1.35; }
+.booked .note { color: var(--paper-soft); font-size: var(--step--1); font-weight: 400; }
+.booked button { background: transparent; color: var(--kit); border: 2px solid var(--kit); }
+
+/* 7. Footer */
+.foot {
+  background: var(--tyre); color: var(--paper-soft);
+  padding: 3rem var(--gutter) 2.5rem;
+  display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 1.5rem 2rem;
+}
+.foot p + p { margin-top: 0.3rem; }
+.foot a { color: var(--kit); text-underline-offset: 3px; }
+.foot-brand { color: var(--caliper); font-weight: 850; font-stretch: 120%; font-size: var(--step-1); }
+.foot-note { grid-column: 1 / -1; font-size: var(--step--1); max-width: 80ch; margin-top: 1rem; }
+
+/* Motion: the count-up and the hero's entrance live in script.js */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn, .spin-btn, .dial, .trim, .addon, .swatch input, .month-strip li { transition: none; }
+}
+
+/* Smaller screens */
+@media (max-width: 900px) {
+  .top nav { display: none; }
+  .fuel-controls { grid-template-columns: 1fr 1fr; }
+  .km-control { grid-column: 1 / -1; }
+  .month-strip { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .month-strip li { height: 60px; }
+  .addon-list { grid-template-columns: 1fr; }
+  .gauges { grid-template-columns: 1fr 1fr; }
+  .launch { grid-column: 1 / -1; grid-row: 1; }
+  .foot { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .top { gap: 0.6rem; }
+  .brand-name { display: none; }
+  .top { flex-wrap: nowrap; }
+  .top .btn { padding: 0 0.9rem; }
+  .long-label { display: none; }
+  .hero { height: max(660px, calc(100svh - 64px)); }
+  .hero-title { top: 38%; }
+  .paint-name span { display: none; }
+  .paint-name strong { font-size: var(--step--1); }
+  .spin-btn { margin-left: auto; min-height: 52px; }
+  .paint { padding-right: 16px; }
+  .paint-name { min-width: 0; }
+  .swatch input { width: 44px; height: 44px; }
+  .swatches { gap: 4px; }
+  .spec-car { margin-top: 2.5rem; padding: 0 0 3.5rem; }
+  .dim-height { display: none; }
+  .callout { position: static; }
+  .callout .dot, .dim-wheelbase { display: none; }
+  .spec-car .tag { position: static; max-width: none; width: auto; margin-top: 0.6rem; }
+  .tag::before { display: none; }
+  .dim-length { right: 0; bottom: 0.5rem; font-size: var(--step--1); }
+  .gauges { grid-template-columns: 1fr; }
+  .trims { grid-template-columns: 1fr; }
+  .fuel-controls { grid-template-columns: 1fr; }
+  .total { padding: 1rem 1.25rem; grid-template-columns: 1fr; grid-template-areas: "label" "price" "sum"; }
+  .total-price { font-size: var(--step-2); margin: 0.2rem 0; }
+  .field-pair { grid-template-columns: 1fr; }
+  .stage-controls { justify-content: start; }
+}
+
+@media (forced-colors: active) {
+  .swatch input { border: 2px solid CanvasText; }
+  .trim, .addon, .booked, .segmented span, .month-strip li { border: 2px solid CanvasText; }
+}

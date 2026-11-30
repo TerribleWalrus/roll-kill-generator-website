@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- RnG: a yellow brake caliper wrapped round a black wheel hub -->
+  <rect width="64" height="64" rx="14" fill="#f5c82a"/>
+  <circle cx="32" cy="32" r="21" fill="#141611"/>
+  <circle cx="32" cy="32" r="8" fill="#f5c82a"/>
+  <g stroke="#f5c82a" stroke-width="3.5" stroke-linecap="round">
+    <line x1="32" y1="16" x2="32" y2="22"/>
+    <line x1="32" y1="42" x2="32" y2="48"/>
+    <line x1="16" y1="32" x2="22" y2="32"/>
+    <line x1="42" y1="32" x2="48" y2="32"/>
+  </g>
+  <path d="M 47 15 A 23 23 0 0 1 55 30" fill="none" stroke="#3b4421" stroke-width="7" stroke-linecap="round"/>
+</svg>

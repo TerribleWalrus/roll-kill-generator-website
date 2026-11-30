@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GAC Empow · Roadkill Generator (RnG), Phnom Penh</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#f5c82a">
+  <meta name="description" content="Roadkill Generator (RnG) sells one car: the GAC Empow. Spin it, pick a colour, check the fuel bill and book a test drive in Phnom Penh.">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="vendor/model-viewer.min.js"></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="#main" aria-label="Roadkill Generator, home">
+      <span class="brand-mark">RnG</span>
+      <span class="brand-name">Roadkill Generator</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#engine">Engine</a>
+      <a href="#fuel">Fuel</a>
+      <a href="#price">Price</a>
+    </nav>
+    <div class="dial-wrap">
+      <button id="dial" class="dial" type="button" aria-pressed="false" aria-label="Music" aria-describedby="dial-help">
+        <span class="dial-notch" id="dial-notch"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+      </button>
+      <span id="dial-help" class="visually-hidden">Press to play or stop the music. Turn the dial, or use the arrow keys, to change the volume.</span>
+      <span class="dial-meter" id="dial-meter" aria-hidden="true"><span id="dial-fill"></span></span>
+      <span class="visually-hidden" role="status" id="dial-status"></span>
+    </div>
+    <a class="btn btn-dark" href="#book"><span class="long-label">Book a test drive</span><span class="short-label">Test drive</span></a>
+  </header>
+
+  <main id="main">
+
+    <!-- 1. The car itself -->
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="hero-title">
+        <svg viewBox="0 0 1000 300" role="img" aria-label="GAC Empow">
+          <path id="arch" d="M 40 270 Q 500 90 960 270" fill="none"/>
+          <text><textPath href="#arch" startOffset="50%" text-anchor="middle" textLength="900" lengthAdjust="spacingAndGlyphs">GAC Empow</textPath></text>
+        </svg>
+      </h1>
+
+      <model-viewer id="car"
+        src="assets/car.glb"
+        alt="3D model of the GAC Empow sedan. Drag to spin it."
+        camera-controls
+        disable-zoom
+        disable-pan
+        disable-tap
+        auto-rotate
+        auto-rotate-delay="2500"
+        rotation-per-second="10deg"
+        interaction-prompt="none"
+        camera-orbit="90deg 80deg 7.8m"
+        camera-target="0m 1.05m 0m"
+        min-camera-orbit="auto 15deg 7.8m"
+        max-camera-orbit="auto 86deg 7.8m"
+        field-of-view="30deg"
+        shadow-intensity="1.2"
+        shadow-softness="0.8"
+        exposure="1.05"
+        tone-mapping="neutral"
+        environment-image="neutral"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        ar-scale="fixed">
+        <button slot="ar-button" class="btn btn-ghost ar-btn" type="button">See it in your driveway</button>
+        <div slot="progress-bar" class="loading" id="loading">Wheeling it out… <span id="loading-pct">0%</span></div>
+      </model-viewer>
+
+      <div class="stage-controls">
+        <fieldset class="paint">
+          <legend class="visually-hidden">Paint colour</legend>
+          <div class="swatches">
+            <label class="swatch" style="--c:#3b4421">
+              <input type="radio" name="paint" value="green" checked>
+              <span class="visually-hidden">Matte Fighter Green</span>
+            </label>
+            <label class="swatch" style="--c:#ece6d6">
+              <input type="radio" name="paint" value="white">
+              <span class="visually-hidden">Ivory White</span>
+            </label>
+            <label class="swatch" style="--c:#121314">
+              <input type="radio" name="paint" value="black">
+              <span class="visually-hidden">Elegant Black</span>
+            </label>
+            <label class="swatch" style="--c:#8a8f94">
+              <input type="radio" name="paint" value="grey">
+              <span class="visually-hidden">Moonlight Grey</span>
+            </label>
+          </div>
+          <p class="paint-name" aria-hidden="true"><span>Paint</span> <strong id="paint-name">Matte Fighter Green</strong></p>
+        </fieldset>
+        <button id="spin-toggle" class="spin-btn" type="button" aria-pressed="true">Pause spin</button>
+      </div>
+    </section>
+
+    <!-- 2. Engine numbers -->
+<section id="engine" class="engine" aria-labelledby="engine-title">
+      <div class="spec-head">
+        <h2 id="engine-title">What's under the bonnet</h2>
+        <p class="engine-lead">Every Empow we sell has the same engine and gearbox. Here's where everything sits.</p>
+      </div>
+
+      <figure class="spec-car">
+        <div class="spec-frame">
+        <img id="side-view" class="side-view" src="assets/side-green.webp" width="1600" height="514"
+          alt="The GAC Empow seen from the side, nose to the left, labelled with its engine, gearbox and size.">
+
+        <div class="callout callout-engine" style="--x:15.5%; --y:34%">
+          <span class="dot" aria-hidden="true"></span>
+          <div class="tag">
+            <p class="tag-label">Engine and gearbox</p>
+            <p class="tag-main">1.5 L turbo petrol four, 7-speed wet dual-clutch</p>
+            <p class="tag-figures"><span><strong>177</strong> PS</span> <span><strong>270</strong> Nm</span></p>
+          </div>
+        </div>
+
+        <div class="callout callout-drive" style="--x:17.7%; --y:74%">
+          <span class="dot" aria-hidden="true"></span>
+          <div class="tag">
+            <p class="tag-main">Front-wheel drive</p>
+          </div>
+        </div>
+
+        <div class="dim dim-wheelbase" aria-hidden="true"><span>2.73 m wheelbase</span></div>
+        </div>
+        <div class="dim dim-length" aria-hidden="true"><span>4.70 m long</span></div>
+        <div class="dim dim-height" aria-hidden="true"><span>1.43 m</span></div>
+        <figcaption class="visually-hidden">4.70 m long, 1.85 m wide, 1.43 m high, with a 2.73 m wheelbase.</figcaption>
+      </figure>
+
+      <div class="gauges">
+        <div class="gauge">
+          <svg class="speedo" id="speedo" viewBox="0 0 240 170" aria-hidden="true"></svg>
+          <p class="gauge-read"><strong>200</strong> km/h</p>
+          <p class="gauge-label">Top speed</p>
+        </div>
+
+        <div class="gauge launch">
+          <p class="gauge-label">0 to 100 km/h, in real time</p>
+          <p class="gauge-read"><strong id="launch-time">8.7</strong> s</p>
+          <div class="launch-track" aria-hidden="true">
+            <div class="launch-fill" id="launch-fill"></div>
+            <span class="launch-mark" style="--at:0%">0</span>
+            <span class="launch-mark" style="--at:50%">50</span>
+            <span class="launch-mark" style="--at:100%">100 km/h</span>
+          </div>
+          <button class="btn btn-yellow" id="launch-btn" type="button">Run it again</button>
+          <p class="gauge-note">Measured in an independent road test.</p>
+        </div>
+
+        <dl class="gauge facts">
+          <div><dt>Width</dt><dd>1.85 m</dd></div>
+          <div><dt>Height</dt><dd>1.43 m</dd></div>
+          <div><dt>Fuel tank</dt><dd>47 L</dd></div>
+          <div><dt>Power</dt><dd>174 hp</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 3. Fuel: one tank, laid out over your next 30 days -->
+    <section id="fuel" class="fuel" aria-labelledby="fuel-title">
+      <h2 id="fuel-title">One tank is <span class="hl">47 litres</span>. How far does it get you?</h2>
+
+      <form class="fuel-controls" id="fuel-form" onsubmit="return false">
+        <div class="km-control">
+          <label for="km">I drive</label>
+          <p class="km-read"><output id="km-out" for="km">30</output> <span>km a day</span></p>
+          <input id="km" type="range" min="5" max="150" step="5" value="30">
+        </div>
+        <fieldset class="road">
+          <legend>Mostly in</legend>
+          <div class="segmented">
+            <label><input type="radio" name="road" value="10.8" checked><span>City traffic</span></label>
+            <label><input type="radio" name="road" value="17.2"><span>Open road</span></label>
+          </div>
+        </fieldset>
+        <div class="pump-price">
+          <label for="price-l">Petrol, $ a litre</label>
+          <input id="price-l" type="number" inputmode="decimal" min="0.3" max="5" step="0.01" value="1.07" aria-describedby="price-note">
+        </div>
+      </form>
+
+      <div class="answer" role="status" aria-live="polite">
+        <p class="answer-big"><span id="days">16</span> <span class="answer-unit">days</span></p>
+        <p class="answer-line">between fill-ups. One tank goes about <strong id="range-km">508 km</strong> and costs <strong id="tank-cost">$50.29</strong> to fill, roughly <strong id="month-cost">$89</strong> a month.</p>
+      </div>
+
+      <div class="month">
+        <p class="month-title">Your next 30 days</p>
+        <ol class="month-strip" id="month-strip" aria-hidden="true"></ol>
+        <p class="month-key" id="month-key">Each colour is one tank. The pump marks a fill-up.</p>
+      </div>
+
+      <p class="note fuel-source" id="price-note">Petrol: regular 92 was 4,350 riel ($1.07) a litre on 11 to 21 November 2026, set by the Ministry of Commerce. Economy: 10.8 km/L in town and 17.2 km/L on the open road (9.3 and 5.8 L/100 km, measured in an independent road test). The official WLTC figure is 16.8 km/L.</p>
+    </section>
+
+    <!-- 5. Price, stock to full -->
+    <section id="price" class="price" aria-labelledby="price-title">
+      <h2 id="price-title">$25,500 to $29,650</h2>
+      <p class="price-lead">Two trims, one engine. Pick the one you'd drive home.</p>
+      <div class="trims" role="radiogroup" aria-label="Trim">
+        <label class="trim">
+          <input type="radio" name="trim" value="GS" checked>
+          <span class="trim-name">Empow GS</span>
+          <span class="trim-price">$25,500</span>
+          <span class="trim-what">The stock car. Same 177 PS turbo, same 7-speed dual-clutch box.</span>
+        </label>
+        <label class="trim">
+          <input type="radio" name="trim" value="GE">
+          <span class="trim-name">Empow GE</span>
+          <span class="trim-price">$29,650</span>
+          <span class="trim-what">Fully loaded. Adds paddle shifters and is the only Empow you can get in Matte Fighter Green.</span>
+        </label>
+      </div>
+      <fieldset class="addons">
+        <legend>Add to your Empow</legend>
+        <div class="addon-list" id="addon-list"></div>
+      </fieldset>
+
+      <div class="total" role="status" aria-live="polite">
+        <p class="total-label">Your Empow, drive-away</p>
+        <p class="total-price" id="total-price">$25,500</p>
+        <p class="total-sum" id="total-sum">Empow GS, no extras</p>
+      </div>
+      <p class="note price-note">Prices are drive-away in Phnom Penh, in US dollars. Extras are fitted by our (fictional) workshop before you collect the car.</p>
+    </section>
+
+    <!-- 6. Book a test drive -->
+    <section id="book" class="book" aria-labelledby="book-title">
+      <div class="book-head">
+        <h2 id="book-title">Book a test drive</h2>
+        <p class="open-now" id="open-now">Checking showroom hours…</p>
+      </div>
+
+      <form id="book-form" class="book-form" novalidate>
+        <div class="field">
+          <label for="name">Your name</label>
+          <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-err">
+          <p class="err" id="name-err"></p>
+        </div>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="012 345 678" required aria-describedby="phone-err">
+          <p class="err" id="phone-err"></p>
+        </div>
+        <div class="field-pair">
+          <div class="field">
+            <label for="day">Day</label>
+            <input id="day" name="day" type="date" required aria-describedby="day-err">
+            <p class="err" id="day-err"></p>
+          </div>
+          <div class="field">
+            <label for="time">Time</label>
+            <select id="time" name="time"></select>
+          </div>
+        </div>
+        <p class="choice" id="choice">You'll drive the <strong id="choice-trim">Empow GS</strong> in <strong id="choice-paint">Matte Fighter Green</strong>, <strong id="choice-total">$25,500</strong> as specced. Change it above.</p>
+        <button class="btn btn-dark btn-big" type="submit" id="book-btn">Book my test drive</button>
+        <div class="booked" id="booked" role="status" aria-live="polite" tabindex="-1"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div>
+      <p class="foot-brand">Roadkill Generator</p>
+      <p>No. 404, Street 2025, Sangkat Tuek Thla, Khan Sen Sok, Phnom Penh</p>
+    </div>
+    <div>
+      <p><a href="tel:+85523555014">+855 23 555 014</a></p>
+      <p><a href="https://www.google.com/maps/search/?api=1&query=Sen+Sok+Phnom+Penh">Open the area in Google Maps</a></p>
+    </div>
+    <div>
+      <p>Mon to Sat 8:00 to 18:00</p>
+      <p>Sunday 9:00 to 16:00</p>
+    </div>
+    <p class="foot-note">Roadkill Generator is a fictional dealership: its address, phone number and prices are made up. Car specs come from published listings and road tests. Music: an original lofi loop made for this site.</p>
+  </footer>
+</body>
+</html>
